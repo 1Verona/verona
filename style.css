@@ -715,3 +715,21 @@ button.email:hover{text-decoration:underline;text-underline-offset:4px}
  .intro-body>.intro-grid{height:auto;min-height:0}
  .intro-body>.home-project-map{height:auto;min-height:0;padding-top:48px}
 }
+
+/* Opening is transient: content returns to normal document styles afterwards. */
+.site-boot{display:none;position:fixed;inset:0;z-index:1000;background:#000;place-items:center;pointer-events:none}
+.is-booting .site-boot{display:grid;pointer-events:auto}
+.is-booting :is(.header,.rail,.gallery-viewport,.transport){opacity:0;pointer-events:none}
+.boot-turn{width:112px;height:84px;transform-origin:center;animation:boot-turn 1.15s cubic-bezier(.65,0,.2,1) both}
+.boot-logo{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 18px #ffffff0c)}
+@keyframes boot-turn{
+  0%{opacity:0;transform:rotateZ(-95deg) scale(.8)}
+  18%{opacity:1}
+  83%{opacity:1;transform:rotateZ(360deg) scale(1)}
+  100%{opacity:1;transform:rotateZ(360deg) scale(1)}
+}
+@media(prefers-reduced-motion:reduce){
+ .site-boot{display:none!important}
+ .is-booting :is(.header,.rail,.gallery-viewport,.transport){opacity:1;pointer-events:auto}
+ .boot-turn{animation:none}
+}

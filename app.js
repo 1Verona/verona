@@ -202,3 +202,51 @@ window.addEventListener('blur', resetLogoTilt);
 document.addEventListener('visibilitychange', () => { if (document.hidden) resetLogoTilt(); });
 reducedMotion.addEventListener('change', resetLogoTilt);
 dialog.addEventListener('close', resetLogoTilt);
+
+// Run once per page load. No visibility observers or persistent reveal classes:
+// scrolling away and back can never leave a chapter's text hidden.
+(async function openPortfolio() {
+  const root = document.documentElement;
+  const cover = document.querySelector('.site-boot');
+  if (!root.classList.contains('is-booting') || reducedMotion.matches) {
+    root.classList.remove('is-booting');
+    clearTimeout(window.portfolioBootFallback);
+    cover?.remove();
+    return;
+  }
+  try {
+    const hero = document.querySelector('.reel img');
+    await Promise.all([
+      new Promise(resolve => setTimeout(resolve, 1150)),
+      Promise.race([
+        Promise.all([document.fonts.ready, hero?.decode().catch(() => {})]),
+        new Promise(resolve => setTimeout(resolve, 1500))
+      ])
+    ]);
+    if (!root.classList.contains('is-booting')) return;
+    const active = panels[current] || panels[0];
+    const pieces = active.id === 'inicio'
+      ? [...active.querySelector('.intro-grid').children]
+      : [...active.children].filter(node => !node.matches('canvas'));
+    const reveal = (node, delay, distance = 16) => node?.animate([
+      {opacity:0, transform:`translateY(${distance}px)`},
+      {opacity:1, transform:'translateY(0)'}
+    ], {duration:650, delay, easing:'cubic-bezier(.2,.7,.2,1)', fill:'backwards'});
+    // Unhide in the same task as starting the animations, avoiding a flash.
+    cover.style.display = 'grid';
+    root.classList.remove('is-booting');
+    clearTimeout(window.portfolioBootFallback);
+    reveal(document.querySelector('.header'), 40, -8);
+    reveal(document.querySelector('.rail'), 110, 0);
+    pieces.forEach((node,index) => reveal(node, 160 + index * 90));
+    reveal(document.querySelector('.transport'), 500, 8);
+    await cover.animate([{opacity:1},{opacity:0}],{duration:330,easing:'ease-out',fill:'forwards'}).finished;
+  } catch (error) {
+    // A failed asset or unsupported animation must never block the portfolio.
+    console.warn('Opening animation skipped:', error);
+  } finally {
+    root.classList.remove('is-booting');
+    clearTimeout(window.portfolioBootFallback);
+    cover?.remove();
+  }
+})();
