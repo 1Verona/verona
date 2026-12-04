@@ -723,10 +723,10 @@ button.email:hover{text-decoration:underline;text-underline-offset:4px}
 .boot-turn{width:112px;height:84px;transform-origin:center;animation:boot-turn 1.15s cubic-bezier(.65,0,.2,1) both}
 .boot-logo{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 18px #ffffff0c)}
 @keyframes boot-turn{
-  0%{opacity:0;transform:rotateZ(-95deg) scale(.8)}
+  0%{opacity:0;transform:perspective(650px) rotateY(-180deg) scale(.8)}
   18%{opacity:1}
-  83%{opacity:1;transform:rotateZ(360deg) scale(1)}
-  100%{opacity:1;transform:rotateZ(360deg) scale(1)}
+  83%{opacity:1;transform:perspective(650px) rotateY(360deg) scale(1)}
+  100%{opacity:1;transform:perspective(650px) rotateY(360deg) scale(1)}
 }
 @media(prefers-reduced-motion:reduce){
  .site-boot{display:none!important}
